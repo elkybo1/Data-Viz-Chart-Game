@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chart Selection Challenge - Data Visualization Game</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <script type="text/babel">
+        const { useState } = React;
+        
+        const CheckCircle = ({ className }) => (
+            <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+        );
+        
+        const XCircle = ({ className }) => (
+            <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+        );
+        
+        const RefreshCw = ({ className }) => (
+            <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+        );
+        
+        const Trophy = ({ className }) => (
+            <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+            </svg>
+        );
+
+        const ChartSelectionGame = () => {
+          const scenarios = [
+            {
+              id: 1,
+              scenario: "You need to compare the sales revenue of five different product categories for the current quarter.",
+              correctAnswer: "Bar Chart",
+              explanation: "Bar charts are ideal for making comparisons between categories. The length of bars with a common baseline makes it easy to see which category has higher or lower values.",
+              options: ["Bar Chart", "Pie Chart", "Line Chart", "Scatter Plot"]
+            },
+            {
+              id: 2,
+              scenario: "You want to show how website traffic has changed over the past 12 months.",
+              correctAnswer: "Line Chart",
+              explanation: "Line charts are best for showing trends over time. The continuous line helps viewers see the overall pattern and direction of change.",
+              options: ["Bar Chart", "Line Chart", "Histogram", "Pie Chart"]
+            },
+            {
+              id: 3,
+              scenario: "You need to display the market share breakdown of five companies in an industry (showing parts of a whole).",
+              correctAnswer: "Pie Chart",
+              explanation: "Pie charts show parts-to-whole relationships. Each slice represents a proportion of the total, making it easy to see relative market share.",
+              options: ["Line Chart", "Scatter Plot", "Pie Chart", "Bar Chart"]
+            },
+            {
+              id: 4,
+              scenario: "You want to show the relationship between hours studied and exam scores to see if there's a correlation.",
+              correctAnswer: "Scatter Plot",
+              explanation: "Scatter plots are perfect for showing correlations between two variables. Each point represents one observation, and the overall pattern reveals the relationship.",
+              options: ["Bar Chart", "Pie Chart", "Scatter Plot", "Line Chart"]
+            },
+            {
+              id: 5,
+              scenario: "You need to display the distribution of ages among survey respondents (frequency distribution).",
+              correctAnswer: "Histogram",
+              explanation: "Histograms show frequency distributions of continuous data. The bars touch each other to emphasize the continuous nature of the distribution.",
+              options: ["Bar Chart", "Histogram", "Pie Chart", "Scatter Plot"]
+            },
+            {
+              id: 6,
+              scenario: "You want to rank the top 10 cities by population from highest to lowest.",
+              correctAnswer: "Bar Chart",
+              explanation: "Bar charts excel at showing rankings. Sorting bars from highest to lowest emphasizes the largest values and makes the ranking immediately clear.",
+              options: ["Line Chart", "Bar Chart", "Scatter Plot", "Pie Chart"]
+            },
+            {
+              id: 7,
+              scenario: "You need to show monthly profit and loss, with some months showing profits (positive) and others showing losses (negative).",
+              correctAnswer: "Diverging Bar Chart",
+              explanation: "Diverging bar charts show deviations from a baseline, with positive values on one side and negative values on the other of a central axis.",
+              options: ["Standard Bar Chart", "Diverging Bar Chart", "Pie Chart", "Line Chart"]
+            },
+            {
+              id: 8,
+              scenario: "You want to compare quarterly sales across different regions while also showing the contribution of each product line within each region.",
+              correctAnswer: "Stacked Bar Chart",
+              explanation: "Stacked bar charts allow you to compare totals while simultaneously showing the breakdown of contributing categories within each total.",
+              options: ["Standard Bar Chart", "Stacked Bar Chart", "Line Chart", "Scatter Plot"]
+            },
+            {
+              id: 9,
+              scenario: "You need to show the geographic distribution of COVID-19 cases across different countries on a world map.",
+              correctAnswer: "Choropleth Map",
+              explanation: "Choropleth maps use color gradients to represent numerical values across geographic regions. They're better than bar charts on maps, which can cause occlusion.",
+              options: ["Bar Chart on Map", "Choropleth Map", "Scatter Plot", "Pie Chart"]
+            },
+            {
+              id: 10,
+              scenario: "You want to compare customer satisfaction scores across departments, but the labels are quite long (e.g., 'Customer Service and Support Division').",
+              correctAnswer: "Horizontal Bar Chart",
+              explanation: "Horizontal bar charts are best when category labels are long, as they provide more space for text along the vertical axis.",
+              options: ["Column Chart", "Horizontal Bar Chart", "Pie Chart", "Line Chart"]
+            },
+            {
+              id: 11,
+              scenario: "You need to show extreme variation in annual rainfall across 50 years, where some years have very high values.",
+              correctAnswer: "Bar Chart",
+              explanation: "When time series data varies wildly, bar charts can be clearer than line charts. Bars provide clean representation and unusually high values stand out.",
+              options: ["Line Chart", "Bar Chart", "Scatter Plot", "Pie Chart"]
+            },
+            {
+              id: 12,
+              scenario: "You want to track your company's stock price changes throughout a single trading day.",
+              correctAnswer: "Line Chart",
+              explanation: "For continuous time series where showing the overall trend is important, line charts are ideal. They emphasize the flow and pattern of change.",
+              options: ["Bar Chart", "Line Chart", "Histogram", "Pie Chart"]
+            }
+          ];
+
+          const [currentQuestion, setCurrentQuestion] = useState(0);
+          const [selectedAnswer, setSelectedAnswer] = useState(null);
+          const [showFeedback, setShowFeedback] = useState(false);
+          const [score, setScore] = useState(0);
+          const [gameComplete, setGameComplete] = useState(false);
+          const [answeredCorrectly, setAnsweredCorrectly] = useState([]);
+
+          const handleAnswerSelect = (answer) => {
+            if (showFeedback) return;
+            
+            setSelectedAnswer(answer);
+            setShowFeedback(true);
+            
+            const isCorrect = answer === scenarios[currentQuestion].correctAnswer;
+            if (isCorrect) {
+              setScore(score + 1);
+              setAnsweredCorrectly([...answeredCorrectly, currentQuestion]);
+            }
+          };
+
+          const handleNext = () => {
+            if (currentQuestion < scenarios.length - 1) {
+              setCurrentQuestion(currentQuestion + 1);
+              setSelectedAnswer(null);
+              setShowFeedback(false);
+            } else {
+              setGameComplete(true);
+            }
+          };
+
+          const resetGame = () => {
+            setCurrentQuestion(0);
+            setSelectedAnswer(null);
+            setShowFeedback(false);
+            setScore(0);
+            setGameComplete(false);
+            setAnsweredCorrectly([]);
+          };
+
+          const getScoreColor = () => {
+            const percentage = (score / scenarios.length) * 100;
+            if (percentage >= 90) return 'text-green-600';
+            if (percentage >= 70) return 'text-blue-600';
+            if (percentage >= 50) return 'text-yellow-600';
+            return 'text-red-600';
+          };
+
+          const getScoreMessage = () => {
+            const percentage = (score / scenarios.length) * 100;
+            if (percentage >= 90) return "Outstanding! You're a data visualization expert! 🌟";
+            if (percentage >= 70) return "Great job! You have a solid understanding of chart selection! 📊";
+            if (percentage >= 50) return "Good effort! Review the explanations to strengthen your skills. 📈";
+            return "Keep practicing! Review the chart types and try again. 💪";
+          };
+
+          if (gameComplete) {
+            return (
+              <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-8 flex items-center justify-center">
+                <div className="max-w-2xl w-full bg-white rounded-2xl shadow-2xl p-8">
+                  <div className="text-center">
+                    <Trophy className="w-20 h-20 text-yellow-500 mx-auto mb-6" />
+                    <h1 className="text-4xl font-bold text-gray-800 mb-4">Game Complete!</h1>
+                    <div className={`text-6xl font-bold mb-4 ${getScoreColor()}`}>
+                      {score} / {scenarios.length}
+                    </div>
+                    <p className="text-xl text-gray-600 mb-8">
+                      {getScoreMessage()}
+                    </p>
+                    <div className="bg-gray-50 rounded-lg p-6 mb-8">
+                      <h3 className="font-semibold text-lg mb-3 text-gray-800">Your Performance:</h3>
+                      <div className="w-full bg-gray-200 rounded-full h-4 mb-2">
+                        <div 
+                          className="bg-gradient-to-r from-blue-500 to-indigo-600 h-4 rounded-full transition-all duration-1000"
+                          style={{ width: `${(score / scenarios.length) * 100}%` }}
+                        />
+                      </div>
+                      <p className="text-sm text-gray-600">
+                        {Math.round((score / scenarios.length) * 100)}% correct
+                      </p>
+                    </div>
+                    <button
+                      onClick={resetGame}
+                      className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-8 py-4 rounded-lg font-semibold hover:from-blue-700 hover:to-indigo-700 transition-all transform hover:scale-105 flex items-center gap-2 mx-auto"
+                    >
+                      <RefreshCw className="w-5 h-5" />
+                      Play Again
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          }
+
+          const currentScenario = scenarios[currentQuestion];
+
+          return (
+            <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-4 md:p-8">
+              <div className="max-w-4xl mx-auto">
+                <div className="bg-white rounded-2xl shadow-2xl p-6 md:p-8">
+                  <div className="mb-8">
+                    <div className="flex justify-between items-center mb-4">
+                      <h1 className="text-3xl md:text-4xl font-bold text-gray-800">
+                        📊 Chart Selection Challenge
+                      </h1>
+                      <div className="text-right">
+                        <div className="text-sm text-gray-500">Score</div>
+                        <div className="text-2xl font-bold text-indigo-600">{score}/{scenarios.length}</div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 text-sm text-gray-600">
+                      <span>Question {currentQuestion + 1} of {scenarios.length}</span>
+                      <div className="flex-1 bg-gray-200 rounded-full h-2">
+                        <div 
+                          className="bg-gradient-to-r from-blue-500 to-indigo-600 h-2 rounded-full transition-all duration-300"
+                          style={{ width: `${((currentQuestion + 1) / scenarios.length) * 100}%` }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl p-6 mb-8 border-l-4 border-indigo-500">
+                    <h2 className="text-xl md:text-2xl font-semibold text-gray-800 leading-relaxed">
+                      {currentScenario.scenario}
+                    </h2>
+                  </div>
+
+                  <div className="space-y-3 mb-8">
+                    {currentScenario.options.map((option, index) => {
+                      const isSelected = selectedAnswer === option;
+                      const isCorrect = option === currentScenario.correctAnswer;
+                      const showCorrect = showFeedback && isCorrect;
+                      const showIncorrect = showFeedback && isSelected && !isCorrect;
+
+                      return (
+                        <button
+                          key={index}
+                          onClick={() => handleAnswerSelect(option)}
+                          disabled={showFeedback}
+                          className={`w-full p-4 rounded-xl border-2 text-left font-medium transition-all transform hover:scale-[1.02] ${
+                            showCorrect
+                              ? 'border-green-500 bg-green-50 text-green-800'
+                              : showIncorrect
+                              ? 'border-red-500 bg-red-50 text-red-800'
+                              : isSelected
+                              ? 'border-indigo-500 bg-indigo-50 text-indigo-800'
+                              : 'border-gray-200 bg-white text-gray-800 hover:border-indigo-300 hover:bg-indigo-50'
+                          } ${showFeedback ? 'cursor-not-allowed' : 'cursor-pointer'}`}
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="text-lg">{option}</span>
+                            {showCorrect && <CheckCircle className="w-6 h-6 text-green-600" />}
+                            {showIncorrect && <XCircle className="w-6 h-6 text-red-600" />}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {showFeedback && (
+                    <div className={`rounded-xl p-6 mb-6 ${
+                      selectedAnswer === currentScenario.correctAnswer
+                        ? 'bg-green-50 border-2 border-green-200'
+                        : 'bg-red-50 border-2 border-red-200'
+                    }`}>
+                      <div className="flex items-start gap-3 mb-3">
+                        {selectedAnswer === currentScenario.correctAnswer ? (
+                          <CheckCircle className="w-6 h-6 text-green-600 flex-shrink-0 mt-1" />
+                        ) : (
+                          <XCircle className="w-6 h-6 text-red-600 flex-shrink-0 mt-1" />
+                        )}
+                        <div>
+                          <h3 className={`font-bold text-lg mb-2 ${
+                            selectedAnswer === currentScenario.correctAnswer
+                              ? 'text-green-800'
+                              : 'text-red-800'
+                          }`}>
+                            {selectedAnswer === currentScenario.correctAnswer ? 'Correct!' : 'Not quite!'}
+                          </h3>
+                          {selectedAnswer !== currentScenario.correctAnswer && (
+                            <p className="text-red-700 mb-2">
+                              The correct answer is: <strong>{currentScenario.correctAnswer}</strong>
+                            </p>
+                          )}
+                          <p className="text-gray-700 leading-relaxed">
+                            {currentScenario.explanation}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {showFeedback && (
+                    <button
+                      onClick={handleNext}
+                      className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white py-4 rounded-xl font-semibold hover:from-blue-700 hover:to-indigo-700 transition-all transform hover:scale-[1.02] text-lg"
+                    >
+                      {currentQuestion < scenarios.length - 1 ? 'Next Question →' : 'See Results →'}
+                    </button>
+                  )}
+                </div>
+
+                <div className="mt-6 bg-white rounded-xl shadow-lg p-6">
+                  <h3 className="font-bold text-lg mb-4 text-gray-800">📚 Quick Reference Guide</h3>
+                  <div className="grid md:grid-cols-2 gap-4 text-sm">
+                    <div className="bg-blue-50 p-3 rounded-lg">
+                      <strong className="text-blue-800">Bar/Column Charts:</strong>
+                      <p className="text-gray-700">Comparisons, rankings, time series with individual values</p>
+                    </div>
+                    <div className="bg-green-50 p-3 rounded-lg">
+                      <strong className="text-green-800">Line Charts:</strong>
+                      <p className="text-gray-700">Trends over time, continuous data</p>
+                    </div>
+                    <div className="bg-purple-50 p-3 rounded-lg">
+                      <strong className="text-purple-800">Pie Charts:</strong>
+                      <p className="text-gray-700">Parts of a whole (use sparingly!)</p>
+                    </div>
+                    <div className="bg-orange-50 p-3 rounded-lg">
+                      <strong className="text-orange-800">Scatter Plots:</strong>
+                      <p className="text-gray-700">Correlations between two variables</p>
+                    </div>
+                    <div className="bg-pink-50 p-3 rounded-lg">
+                      <strong className="text-pink-800">Histograms:</strong>
+                      <p className="text-gray-700">Frequency distributions</p>
+                    </div>
+                    <div className="bg-indigo-50 p-3 rounded-lg">
+                      <strong className="text-indigo-800">Stacked Charts:</strong>
+                      <p className="text-gray-700">Compare totals + see parts breakdown</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<ChartSelectionGame />);
+    </script>
+</body>
+</html>
